@@ -1,92 +1,24 @@
-# moOde audio player
+# moOde System Master
 
-moOde provides a beautifully designed and responsive user interface, an extensive set of Audiophile-grade features, a reliable and stable OS  and a friendly, active user Forum that provides expert troubleshooting and support, interesting discussion on a variety of audio topics and an International community of audio enthusiasts.
+An opt-in volume and source-handover proposal for moOde. Use one master volume and mute when switching between MPD library playback or radio, Qobuz Connect and an external digital source such as a TV over USB capture. The design also targets active crossovers and systems with several DAC outputs, where the master should adjust all channels together while preserving their calibrated balance.
 
-moOde is a derivative of the wonderful WebUI audio player for MPD originally designed and coded by Andrea Coiutti and Simone De Gregori and subsequently enhanced by early efforts from RaspyFi/Volumio projects. moOde today is a complete redesign of the original WebUI and codebase  and includes highly automated build tooling based on standard Debian packaging and the Pi-gen image builder.
+## Proposed design
 
-We want you to know that our audio player does not serve Ads, nag for subscriptions, use cookies, analytics/tracking or any other such technology. Player preference, configuration and operational data is stored on the local boot media and is not provided to any 3rd parties.
+CamillaDSP Main provides listening gain, mute and a calibrated ceiling for the admitted outputs. MPD and Qobuz keep their own source volume and startup policy. External capture can use native attenuation or a reserved CamillaDSP Aux fader where qualified. A shared admission coordinator reserves the output during handover, retires the old engine, and verifies the new route and gain policy before making it audible. The first proof of concept uses guarded restart and native ALSA playback. The mode is optional and legacy volume paths remain part of regression testing.
 
-Tim Curtis © 2014
+## Review status
 
-### Disclaimer ###
+The [pinned upstream baseline](https://github.com/moode-player/moode/commit/52113d32c3f9f0df04e04a6475b9f2834a0103ef) is moOde 10.3.8 development source. **Configure → Audio → System Master Volume (preview)** stages settings and checks profiles without controlling live playback. MPD fixed unity has been implemented in the offline preparer and verified with installed MPD and file-only CamillaDSP playback. See the [qualification results](PHASE-A-REVIEW.md#subsequent-phase-b-checks).
 
-moOde audio player software and other materials in this repository are distributed under the [GNU GENERAL PUBLIC LICENSE Version 3](https://raw.githubusercontent.com/moode-player/moode/master/LICENSE) which includes the following disclaimer:
+**Physical managed playback remains gated.** The intended retirement check uses a successful normal-EOF exit from the exact retiring non-wait CamillaDSP process once both fixes in [CamillaDSP #602](https://github.com/HEnquist/camilladsp/issues/602) are implemented and qualified. PCM release and downstream buffering are separate checks. The first integrated target is stereo MPD, followed by Qobuz and independently clocked USB capture.
 
->15. Disclaimer of Warranty.
->
->THERE IS NO WARRANTY FOR THE PROGRAM, TO THE >EXTENT PERMITTED BY
->APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
->HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY
->OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
->THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
->PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
->IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF
->ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
->
->16. Limitation of Liability.
->
->IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING
->WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS
->THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY
->GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE
->USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF
->DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD
->PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS),
->EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF
->SUCH DAMAGES.
+## Reviewing the proposal
 
-This means that the user of this software is responsible for any damage resulting from its use.
-It does not matter if the damage is caused by incorrect usage or a bug in the software.
+- [Renderer integration contract](RENDERER-INTEGRATION-CONTRACT.md) and [volume-domain design](PHASE-1A-VOLUME-DOMAINS.md)
+- [Project scope](PROJECT-SCOPE.md) and [upstream baseline audit](UPSTREAM-10.3.8-AUDIT.md)
 
-[Release notes](./www/relnotes.txt)<br/>
-[Setup guide](https://github.com/moode-player/docs/blob/main/setup_guide.md)<br/>
-[Contributors](./www/CONTRIBS.html)
+Compare `review/commissioning-preview` with `review/base-10.3.8` on GitHub to inspect the application and documentation commits. The base contains the exact pinned versions of the modified application files, with the upstream README and license. It is a source review excerpt. Use a full upstream checkout for application testing. The [operational layout](PHASE-1A-VOLUME-DOMAINS.md#proposed-operational-interface) is a proposal for review. The contribution will reuse existing moOde controls, renderer services and the ALSA CDSP launch path and proceed in focused upstream PRs as qualification allows.
 
-### Help support the project
+## Attribution and license
 
-Take a moment to consider making a donation. The financial support helps the project cover the costs of services and equipment needed to continue to provide great audio software to the Raspberry Pi audio community.
-
-[![button](https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=45YWLFLZ5V7P4)
-
-### Open Source Hosting
-
-[![Hosted By: Cloudsmith](https://img.shields.io/badge/OSS%20hosting%20by-cloudsmith-blue?logo=cloudsmith&style=for-the-badge)](https://cloudsmith.com)
-
-Package repository hosting is graciously provided by  [Cloudsmith](https://cloudsmith.com).
-Cloudsmith is the only fully hosted, cloud-native, universal package management solution, that
-enables your organization to create, store and share packages in any format, to any place, with total
-confidence.
-
-### Troubleshooting and Support
-
-#### Discussion Forum
-
-General troubleshooting and support for moOde audio player is provided in our [Forum](https://moodeaudio.org/forum) so that everyone can benefit from the discussion. Visit the Support page at [moodeaudio.org](https://moodeaudio.org) for information on how to easily request a Forum account.
-
-#### Repositories
-
-Please use this and our other repositories only for developer related activities for example Pull Requests, submitting issues to report bugs in specific lines in the codebase, other technical information or to report issues with the repository itself. This helps make it easier for us to provide focussed support.
-
-### Announcements
-
-Release and other announcements are made on the following social sites.
-1. The [Announcements](https://moodeaudio.org/forum/forumdisplay.php?fid=17) section in our [Forum](https://moodeaudio.org/forum)
-2. Our [Mastodon](https://fosstodon.org/@moodeaudio) feed
-3. The [moOde thread](https://www.diyaudio.com/community/threads/moode-audio-player-for-raspberry-pi.271811/) in the diyAudio Forum
-4. The [moOde thread](https://www.audiosciencereview.com/forum/index.php?threads/moode-audio-player-for-raspberry-pi.52246/) in the ASR Forum
-
-### Developer Resources
-
-Documentation: https://github.com/moode-player/docs<br/>
-Image builder: https://github.com/moode-player/imgbuild<br/>
-Package builder: https://github.com/moode-player/pkgbuild<br/>
-Package sources: https://github.com/moode-player/pkgsource<br/>
-
-### Link summary
-
-Website: https://moodeaudio.org<br/>
-Forum: https://moodeaudio.org/forum<br>
-Mastodon: https://fosstodon.org/@moodeaudio</br>
-diyAudio: https://www.diyaudio.com/community/forums/pc-based.120/<br>
-Raspberry Pi: https://github.com/raspberrypi<br/>
-RaspiOS: https://www.raspbian.org/RaspbianRepository<br/>
+This proposal modifies [moOde audio player](https://github.com/moode-player/moode), © 2014 Tim Curtis and contributors. moOde descends from the MPD WebUI by Andrea Coiutti and Simone De Gregori, with early contributions from RaspyFi and Volumio. The commissioning preview changes are dated 8 December 2026. The modified source is offered under the [GNU General Public License, version 3](LICENSE). See the [upstream README and warranty notice](https://github.com/moode-player/moode/blob/52113d32c3f9f0df04e04a6475b9f2834a0103ef/README.md) and [contributor credits](https://github.com/moode-player/moode/blob/52113d32c3f9f0df04e04a6475b9f2834a0103ef/www/CONTRIBS.html). Existing file-level notices and licensing terms apply.

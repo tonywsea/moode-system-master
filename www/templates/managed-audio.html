@@ -1,0 +1,80 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<div id="container">
+<div class="container">
+	<h1 class="snd-config">System Master Volume</h1>
+	<p class="sub-legend">Commissioning preview. Managed playback is locked pending retirement qualification. The player volume control continues to use the current legacy settings.</p>
+	<div role="status">$_notice$_validation</div>
+	<form class="form-horizontal" method="post">
+		<input type="hidden" name="csrf_token" value="$_csrf_token">
+		<input type="hidden" name="revision" value="$_revision">
+		<legend>Master
+			<button class="legend-config btn btn-medium btn-primary btn-submit" type="submit" name="action" value="save">Save</button>
+		</legend>
+		<div class="control-group">
+			<label class="control-label" for="master-db">Requested Main gain (dB)</label>
+			<div class="controls">
+				<input class="config-input-large" id="master-db" name="config[master_db]" type="number" min="-150" max="50" step="any" value="$_value[master_db]">
+				<span class="config-help-static">Staged capped target $_target_display. Live Main gain and mute are unavailable in this preview.</span>
+			</div>
+			<label class="control-label" for="ceiling-db">Calibrated ceiling (dB)</label>
+			<div class="controls">
+				<input class="config-input-large" id="ceiling-db" name="config[ceiling_db]" type="number" min="-150" max="0" step="any" value="$_value[ceiling_db]">
+			</div>
+			<label class="control-label" for="startup-db">Startup gain (dB)</label>
+			<div class="controls">
+				<input class="config-input-large" id="startup-db" name="config[startup_db]" type="number" min="-150" max="0" step="any" value="$_value[startup_db]" placeholder="Remember last">
+			</div>
+			<label class="control-label" for="master-mute">Master mute</label>
+			<div class="controls">
+				<select id="master-mute" class="config-select-large" name="config[muted]">
+					<option value="1" $_muted_selected>Muted</option>
+					<option value="0" $_unmuted_selected>Unmuted</option>
+				</select>
+			</div>
+		</div>
+		<legend>Sources</legend>
+		<div class="control-group">
+			<label class="control-label" for="mpd-mode">MPD source volume</label>
+			<div class="controls">
+				<select id="mpd-mode" class="config-select-large" name="config[mpd_fixed_unity]">
+					<option value="0" $_variable_selected>Software volume</option>
+					<option value="1" $_unity_selected>Fixed at unity</option>
+				</select>
+				<span class="config-help-static">Fixed unity retains the startup preference for software volume.</span>
+			</div>
+			<label class="control-label" for="mpd-startup">MPD startup (%)</label>
+			<div class="controls">
+				<input class="config-input-large" id="mpd-startup" name="config[mpd_startup]" type="number" min="0" max="100" value="$_value[mpd_startup]" placeholder="Remember last">
+			</div>
+			<label class="control-label" for="qobuz-startup">Qobuz Connect startup (%)</label>
+			<div class="controls">
+				<input class="config-input-large" id="qobuz-startup" name="config[qobuz_startup]" type="number" min="0" max="100" value="$_value[qobuz_startup]" placeholder="Remember last">
+			</div>
+		</div>
+		<legend>CamillaDSP profiles</legend>
+		<p class="sub-legend">The built-in flat profile is a stereo Stdin starting point for music. External USB requires a stored profile with ALSA capture.</p>
+		<div class="control-group">
+			<label class="control-label" for="default-profile">Default profile</label>
+			<div class="controls">
+				<select id="default-profile" class="config-select-large" name="config[default_profile]">$_default_profiles</select>
+			</div>
+			<label class="control-label" for="mpd-profile">MPD profile</label>
+			<div class="controls">
+				<select id="mpd-profile" class="config-select-large" name="config[mpd_profile]">$_mpd_profiles</select>
+			</div>
+			<label class="control-label" for="qobuz-profile">Qobuz profile</label>
+			<div class="controls">
+				<select id="qobuz-profile" class="config-select-large" name="config[qobuz_profile]">$_qobuz_profiles</select>
+			</div>
+			<label class="control-label" for="usb-profile">External USB profile</label>
+			<div class="controls">
+				<select id="usb-profile" class="config-select-large" name="config[usb_profile]">$_usb_profiles</select>
+			</div>
+			<div class="controls">
+				<button class="btn btn-medium" type="submit" name="action" value="validate">Validate profiles</button>
+				<span class="config-help-static">Validation checks the selected files without saving settings or starting audio.</span>
+			</div>
+		</div>
+	</form>
+</div>
+</div>

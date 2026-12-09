@@ -248,6 +248,15 @@ class Qobuz(Renderer):
 	def set(self, level):
 		self.request('/api/playback/volume', {'volume': clamp(level) / 100.0})
 
+	def apply_and_confirm(self, level):
+		# Managed source attenuation uses the existing native volume path.
+		if type(level) is not int or not 0 <= level <= 100:
+			return False
+		if self.request('/api/playback/volume', {'volume': level / 100.0}) is None:
+			return False
+		state = self.volume_state()
+		return state is not None and state[0] == level
+
 	def step(self, amount):
 		self.request('/api/playback/volume', {'delta': amount / 100.0})
 
